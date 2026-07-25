@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday</title>
+    <style>
+        /* CSS Reset & Variable */
+        :root {
+            --bg-color: #0f172a;
+            --primary-color: #3B82F6;
+            --accent-color: #FFD700;
+            --white: #ffffff;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--white);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Canvas Background */
+        #canvas-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Loading Screen */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--glass-border);
+            border-top: 4px solid var(--accent-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Main Container */
+        .container {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+        }
+
+        /* Glassmorphism Card */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: var(--glass-shadow);
+            animation: zoomIn 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            margin: 20px 0;
+        }
+
+        @keyframes zoomIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Typography & Glow */
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, var(--white), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Buttons */
+        .btn {
+            background: linear-gradient(135deg, var(--primary-color), #2563eb);
+            color: var(--white);
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.6);
+            background: linear-gradient(135deg, #2563eb, var(--primary-color));
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, var(--accent-color), #f59e0b);
+            color: #000;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+        }
+
+        .btn-accent:hover {
+            box-shadow: 0 6px 20px rgba(255, 215, 0, 0.6);
+            background: linear-gradient(135deg, #f59e0b, var(--accent-color));
+        }
+
+        /* Hidden Sections */
+        .hidden {
+            display: none !important;
+        }
+
+        .fade-in {
+            animation: fadeIn 1.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cake & Candles CSS */
+        .cake-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 30px 0;
+            position: relative;
+        }
+
+        .candles {
+            display: flex;
+            gap: 15px;
+            margin-bottom: -5px;
+            z-index: 2;
+        }
+
+        .candle {
+            width: 10px;
+            height: 35px;
+            background: linear-gradient(to right, #f472b6, #db2777);
+            border-radius: 5px;
+            position: relative;
+        }
+
+        .flame {
+            width: 12px;
+            height: 20px;
+            background: radial-gradient(circle, #ffedd5 0%, #fb923c 60%, #ea580c 100%);
+            border-radius: 50% 50% 20% 20%;
+            position: absolute;
+            top: -18px;
+            left: -1px;
+            animation: flicker 0.8s infinite alternate;
+            box-shadow: 0 0 10px #fb923c;
+            transition: all 0.5s ease;
+        }
+
+        .flame.extinguished {
+            transform: scale(0);
+            opacity: 0;
+        }
+
+        @keyframes flicker {
+            0% { transform: scale(1) rotate(-2deg); }
+            100% { transform: scale(1.1) rotate(2deg); }
+        }
+
+        .cake-layer {
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .cake-top {
+            width: 140px;
+            height: 45px;
+            background: linear-gradient(135deg, #fbcfe8, #f472b6);
+            border-radius: 15px 15px 5px 5px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .cake-middle {
+            width: 180px;
+            height: 55px;
+            background: linear-gradient(135deg, #60a5fa, #3b82f6);
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .cake-bottom {
+            width: 220px;
+            height: 65px;
+            background: linear-gradient(135deg, #34d399, #059669);
+            border-radius: 10px 10px 15px 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        /* Stats & Countdown Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Music Player Floating Control */
+        #music-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: var(--glass-shadow);
+            transition: transform 0.3s ease;
+        }
+
+        #music-control:hover {
+            transform: scale(1.1);
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 30px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.6);
+            z-index: 10;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .glass-card {
+                padding: 25px;
+            }
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Configuration Object -->
+    <script>
+        const config = {
+            websiteTitle: "Happy Birthday",
+            recipientName: "afniiii🐣",
+            senderName: "Juniii",
+            birthDate: "2010-07-27", // Format: YYYY-MM-DD
+            openingTitle: "Selamat Datang",
+            openingText: "Klik tombol di bawah untuk membuka ucapan spesial ini.",
+            birthdayMessage: "Selamat ulang tahun! Semoga panjang umur, sehat selalu, dan semua impianmu tercapai di tahun ini dan tahun-tahun berikutnya. Tetap jadi pribadi yang luar biasa ya! ✨",
+            closingMessage: "Terima kasih telah membuka website ini ❤️",
+            music: "music.mp3",
+            themeColor: "#3B82F6",
+            accentColor: "#FFD700",
+            backgroundColor: "#0f172a"
+        };
+
+        // Apply dynamic theme colors from config
+        document.documentElement.style.setProperty('--bg-color', config.backgroundColor);
+        document.documentElement.style.setProperty('--primary-color', config.themeColor);
+        document.documentElement.style.setProperty('--accent-color', config.accentColor);
+    </script>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <div class="spinner"></div>
+        <p>Memuat Kejutan...</p>
+    </div>
+
+    <!-- Background Canvas for Particles, Confetti, Fireworks, Stars -->
+    <canvas id="canvas-bg"></canvas>
+
+    <!-- Main Content Container -->
+    <div class="container">
+        
+        <!-- Opening Page -->
+        <div id="opening-section" class="glass-card">
+            <h1 id="dyn-opening-title"></h1>
+            <p id="dyn-opening-text"></p>
+            <button class="btn btn-accent" id="open-btn">🎁 Buka Ucapan</button>
+        </div>
+
+        <!-- Main Greeting Section (Hidden initially) -->
+        <div id="main-section" class="glass-card hidden">
+            <h1 id="dyn-main-title"></h1>
+            
+            <div class="cake-container">
+                <div class="candles" id="candles-container">
+                    <div class="candle"><div class="flame" id="flame-1"></div></div>
+                    <div class="candle"><div class="flame" id="flame-2"></div></div>
+                    <div class="candle"><div class="flame" id="flame-3"></div></div>
+                </div>
+                <div class="cake-layer cake-top"></div>
+                <div class="cake-layer cake-middle"></div>
+                <div class="cake-layer cake-bottom"></div>
+            </div>
+
+            <button class="btn btn-accent" id="blow-btn" style="margin-bottom: 20px;">🎂 Tiup Lilin</button>
+
+            <p id="typing-message" style="min-height: 80px; font-weight: 500;"></p>
+
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-value" id="stat-age">-</div>
+                    <div class="stat-label">Umur Kamu</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="stat-birthday">-</div>
+                    <div class="stat-label">Tanggal Lahir</div>
+                </div>
+            </div>
+
+            <div class="stat-box" style="margin-top: 15px;">
+                <div class="stat-value" id="stat-countdown">-</div>
+                <div class="stat-label">Countdown Menuju Ulang Tahun Berikutnya</div>
+            </div>
+
+            <p id="dyn-closing-message" style="margin-top: 25px; font-style: italic;"></p>
+            
+            <footer><span id="dyn-footer"></span></footer>
+        </div>
+
+    </div>
+
+    <!-- Floating Music Toggle Control -->
+    <div id="music-control" title="Putar/Hentikan Musik">
+        🎵
+    </div>
+
+    <!-- Audio Element -->
+    <audio id="bg-music" loop>
+        <source id="music-source" src="" type="audio/mpeg">
+        Browser Anda tidak mendukung elemen audio.
+    </audio>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Populate dynamic texts based on config
+        document.title = config.websiteTitle;
+        document.getElementById('dyn-opening-title').innerText = config.openingTitle;
+        document.getElementById('dyn-opening-text').innerText = config.openingText;
+        document.getElementById('dyn-main-title').innerText = "Happy Birthday, " + config.recipientName + "!";
+        document.getElementById('dyn-closing-message').innerText = config.closingMessage;
+        document.getElementById('dyn-footer').innerText = "Made with ❤️ by " + config.senderName;
+        document.getElementById('music-source').src = config.music;
+
+        // Hide loading screen when fully loaded
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const loader = document.getElementById('loading-screen');
+                loader.style.opacity = '0';
+                setTimeout(() => loader.remove(), 500);
+            }, 500);
+        });
+
+        // Audio Handler
+        const bgMusic = document.getElementById('bg-music');
+        const musicControl = document.getElementById('music-control');
+        let isMusicPlaying = false;
+
+        musicControl.addEventListener('click', () => {
+            if (isMusicPlaying) {
+                bgMusic.pause();
+                musicControl.style.opacity = '0.5';
+                isMusicPlaying = false;
+            } else {
+                bgMusic.play().then(() => {
+                    musicControl.style.opacity = '1';
+                    isMusicPlaying = true;
+                }).catch(e => console.log("Audio play blocked or missing file:", e));
+            }
+        });
+
+        // Navigation / Open Button Action
+        const openBtn = document.getElementById('open-btn');
+        const openingSection = document.getElementById('opening-section');
+        const mainSection = document.getElementById('main-section');
+
+        openBtn.addEventListener('click', () => {
+            // Start Music
+            bgMusic.play().then(() => {
+                isMusicPlaying = true;
+                musicControl.style.opacity = '1';
+            }).catch(e => console.log("Audio play failed:", e));
+
+            openingSection.classList.add('hidden');
+            mainSection.classList.remove('hidden');
+            mainSection.classList.add('fade-in');
+
+            // Trigger typing effect after opening
+            startTypingEffect();
+        });
+
+        // Typing Animation Effect
+        function startTypingEffect() {
+            const textElement = document.getElementById('typing-message');
+            const message = config.birthdayMessage;
+            let index = 0;
+            textElement.innerHTML = "";
+
+            function type() {
+                if (index < message.length) {
+                    textElement.innerHTML += message.charAt(index);
+                    index++;
+                    setTimeout(type, 40);
+                }
+            }
+            setTimeout(type, 500);
+        }
+
+        // Calculate Age and Next Birthday Countdown
+        function calculateStats() {
+            const birthDate = new Date(config.birthDate);
+            const today = new Date();
+
+            // Age calculation
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const m = today.getMonth() - birthDate.getMonth();
+            if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+                age--;
+            }
+            document.getElementById('stat-age').innerText = age + " Tahun";
+
+            // Format Birth Date Display
+            const options = { day: 'numeric', month: 'long', year: 'numeric' };
+            document.getElementById('stat-birthday').innerText = birthDate.toLocaleDateString('id-ID', options);
+
+            // Countdown to next birthday
+            function updateCountdown() {
+                const now = new Date();
+                let nextBday = new Date(now.getFullYear(), birthDate.getMonth(), birthDate.getDate());
+                if (now > nextBday) {
+                    nextBday.setFullYear(now.getFullYear() + 1);
+                }
+                const diff = nextBday - now;
+
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                const minutes = Math.floor((diff / 1000 / 60) % 60);
+                const seconds = Math.floor((diff / 1000) % 60);
+
+                document.getElementById('stat-countdown').innerText = `${days}h ${hours}j ${minutes}m ${seconds}d`;
+            }
+            setInterval(updateCountdown, 1000);
+            updateCountdown();
+        }
+        calculateStats();
+
+        // Blow Candles Action
+        const blowBtn = document.getElementById('blow-btn');
+        let candlesExtinguished = false;
+
+        blowBtn.addEventListener('click', () => {
+            if (candlesExtinguished) return;
+            candlesExtinguished = true;
+
+            // Extinguish flames
+            document.querySelectorAll('.flame').forEach(flame => {
+                flame.classList.add('extinguished');
+            });
+
+            blowBtn.innerText = "🎉 Yeay! Selamat Ulang Tahun!";
+            blowBtn.disabled = true;
+
+            // Trigger Massive Confetti and Fireworks
+            triggerCelebrationEffects();
+        });
+
+        // Canvas Visual Effects (Stars, Floating Balloons, Confetti, Fireworks)
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Stars setup
+        const stars = [];
+        for (let i = 0; i < 100; i++) {
+            stars.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                radius: Math.random() * 1.5,
+                alpha: Math.random(),
+                speed: Math.random() * 0.02 + 0.005
+            });
+        }
+
+        // Balloons setup
+        const balloons = [];
+        const balloonColors = ['#3B82F6', '#FFD700', '#f472b6', '#60a5fa', '#34d399', '#a855f7'];
+        for (let i = 0; i < 15; i++) {
+            balloons.push({
+                x: Math.random() * canvas.width,
+                y: canvas.height + Math.random() * 200,
+                radius: Math.random() * 15 + 10,
+                color: balloonColors[Math.floor(Math.random() * balloonColors.length)],
+                speed: Math.random() * 1.5 + 0.5,
+                swing: Math.random() * 2 - 1,
+                angle: Math.random() * Math.PI
+            });
+        }
+
+        // Confetti & Fireworks storage
+        let particles = [];
+        let fireworks = [];
+
+        function triggerCelebrationEffects() {
+            // Confetti burst
+            for (let i = 0; i < 150; i++) {
+                particles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2,
+                    vx: (Math.random() - 0.5) * 12,
+                    vy: (Math.random() - 0.7) * 12,
+        
